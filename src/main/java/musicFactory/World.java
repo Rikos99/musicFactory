@@ -19,7 +19,7 @@ public class World implements DrawableSimulable
 
     private World()
     {
-        backgroundTile = new Image(Objects.requireNonNull(getClass().getResourceAsStream("sprites/tileBG.png")));
+        backgroundTile = ResourceManager.getSprite(getClass(), "sprites/tileBG.png");
         backgroundOffset = new Point2D
         (
         64 - (((Settings.getScreenWidth() / 2F) - (Object.spriteSize / 2F)) % 64),

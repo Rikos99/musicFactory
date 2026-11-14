@@ -11,6 +11,8 @@ import javafx.stage.Stage;
 
 public class MainMenuController extends Controller
 {
+    private Main main;
+
     @FXML
     private ResourceBundle resources;
 
@@ -26,8 +28,7 @@ public class MainMenuController extends Controller
     @FXML
     void mainMenuStartGame(ActionEvent event)
     {
-        Main.changeScene(gameScene);
-        GameController.getRenderer().start();
+
     }
 
     @FXML
@@ -41,6 +42,10 @@ public class MainMenuController extends Controller
     {
         assert mainMenuButtonPlay != null : "fx:id=\"buttonPlay\" was not injected: check your FXML file 'mainMenu.fxml'.";
         assert mainMenuButtonQuit != null : "fx:id=\"buttonQuit\" was not injected: check your FXML file 'mainMenu.fxml'.";
+    }
 
+    public void setMain(Main main)
+    {
+        this.main = main;
     }
 }

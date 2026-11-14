@@ -7,46 +7,32 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 
+import java.io.IOException;
 import java.util.Objects;
 
 public class Main extends Application
 {
     public static void main(String[] args) { launch(args); }
 
-    private static MainMenuController mainMenuController;
-    private static GameController gameController;
-    private static Stage primaryStage;
+    private MainMenuController mainMenuController;
+    private GameController gameController;
+    private Stage primaryStage;
 
     @Override
     public void start(Stage primaryStage) throws Exception
     {
         try
         {
-            FXMLLoader mainMenuLoader = new FXMLLoader(getClass().getResource("/musicFactory/mainMenu.fxml"));
-            Parent mainMenuRoot = mainMenuLoader.load();
-            Scene mainMenuScene = new Scene(mainMenuRoot, Settings.getScreenWidth(), Settings.getScreenHeight());
-            mainMenuScene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("application.css")).toExternalForm());
-            mainMenuController = mainMenuLoader.getController();
-
-            FXMLLoader gameLoader = new FXMLLoader(getClass().getResource("/musicFactory/game.fxml"));
-            Parent gameRoot = gameLoader.load();
-            Scene gameScene = new Scene(gameRoot, Settings.getScreenWidth(), Settings.getScreenHeight());
-            gameScene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("application.css")).toExternalForm());
-            gameController = gameLoader.getController();
+            this.primaryStage  = primaryStage;
 
             primaryStage.setScene(mainMenuScene);
             primaryStage.resizableProperty().set(false);
             primaryStage.setTitle("Music Factory - The Game");
             primaryStage.show();
-
-            Main.primaryStage = primaryStage;
-
+            
             MainMenuController.setPrimaryStage(primaryStage);
             MainMenuController.setMainMenuScene(mainMenuScene);
             MainMenuController.setGameScene(gameScene);
-
-            gameScene.setOnKeyPressed(InputHandler::handlePress);
-            gameScene.setOnKeyReleased(InputHandler::handleRelease);
 
             primaryStage.setOnCloseRequest(this::exitProgram);
         }
@@ -64,13 +50,33 @@ public class Main extends Application
 
     private void exitProgram(WindowEvent evt) { System.exit(0); }
 
-    public static void changeScene(Scene scene)
+    public void switchToGame() throws IOException
     {
-        primaryStage.setScene(scene);
-        primaryStage.show();
+        FXMLLoader gameLoader = new FXMLLoader(getClass().getResource("/musicFactory/game.fxml"));
+        Parent gameRoot = gameLoader.load();
+        Scene gameScene = new Scene(gameRoot, Settings.getScreenWidth(), Settings.getScreenHeight());
+        gameScene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("application.css")).toExternalForm());
+        gameController = gameLoader.getController();
+
+        primaryStage.setScene(gameScene);
+        gameController.startGame();
+
+        gameScene.setOnKeyPressed(InputHandler::handlePress);
+        gameScene.setOnKeyReleased(InputHandler::handleRelease);
     }
 
-    public static GameController getGameController()
+    private void switchToMenu() throws IOException
+    {
+        FXMLLoader mainMenuLoader = new FXMLLoader(getClass().getResource("/musicFactory/mainMenu.fxml"));
+        Parent mainMenuRoot = mainMenuLoader.load();
+        Scene mainMenuScene = new Scene(mainMenuRoot, Settings.getScreenWidth(), Settings.getScreenHeight());
+        mainMenuScene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("application.css")).toExternalForm());
+        mainMenuController = mainMenuLoader.getController();
+        mainMenuController.setMain(this);
+        primaryStage.setScene(mainMenuScene);
+    }
+
+    public GameController getGameController()
     {
         return gameController;
     }

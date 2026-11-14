@@ -47,4 +47,9 @@ public class GameController extends Controller
     {
         gameDebugInfo.setText(worldPosition.toString());
     }
+
+    public void startGame()
+    {
+
+    }
 }

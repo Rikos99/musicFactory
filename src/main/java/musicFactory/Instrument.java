@@ -11,11 +11,11 @@ public class Instrument extends Object implements Collidable
     {
         guitar,
         bassguitar
-    };
+    }
 
     public Instrument(InstrumentType instrumentType, Point2D worldPosition)
     {
-        super(new Image(Instrument.class.getResourceAsStream("sprites/instruments/" + instrumentType.toString() + "Source.png")), worldPosition, Direction.neutral);
+        super(ResourceManager.getSprite(Instrument.class, "sprites/instruments/" + instrumentType.toString() + "Source.png"), worldPosition, Direction.neutral);
         // System.out.println("sprites/instruments/" + instrumentType.toString() + "Source.png");
     }
 
