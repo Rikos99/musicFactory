@@ -14,6 +14,7 @@ public class World implements DrawableSimulable
     private Point2D backgroundOffset;
     private final List<DrawableSimulable> worldObjects = new ArrayList<>();
     private Player player;
+    private Main main;
 
     public final static Random random = new Random();
 
@@ -113,4 +114,6 @@ public class World implements DrawableSimulable
     public List<DrawableSimulable> getWorldObjects() { return worldObjects; }
 
     public Player getPlayer() { return player; }
+
+    public void setMain(Main main) { this.main = main; }
 }
