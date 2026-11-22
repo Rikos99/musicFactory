@@ -20,5 +20,4 @@ public abstract class Controller
     public static void setGameScene(Scene gameScene) {
         Controller.gameScene = gameScene;
     }
-
 }

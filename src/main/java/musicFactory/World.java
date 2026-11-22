@@ -108,7 +108,7 @@ public class World implements DrawableSimulable
             }
         }
 
-        Main.getGameController().updateLabel(player.getWorldPosition());
+        main.getGameController().updateDebugLabel(player.getWorldPosition());
     }
 
     public List<DrawableSimulable> getWorldObjects() { return worldObjects; }

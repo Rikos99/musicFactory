@@ -28,6 +28,14 @@ public class MainMenuController extends Controller
     @FXML
     void mainMenuStartGame(ActionEvent event)
     {
+        try
+        {
+            main.switchToGame();
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
 
     }
 
