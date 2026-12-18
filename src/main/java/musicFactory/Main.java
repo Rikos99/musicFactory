@@ -7,6 +7,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.util.Objects;
@@ -18,10 +19,19 @@ public class Main extends Application
     private MainMenuController mainMenuController;
     private GameController gameController;
     private Stage primaryStage;
+    private boolean inGame = false;
 
     @Override
     public void start(Stage primaryStage) throws Exception
     {
+        // TODO move to settings menu
+        if(!new File(Settings.settingsFileName).exists())
+        {
+            Settings.saveSettings();
+        }
+
+        Settings.loadSettings();
+
         this.primaryStage = primaryStage;
         try
         {
@@ -46,10 +56,18 @@ public class Main extends Application
         super.stop();
     }
 
-    private void exitProgram(WindowEvent evt) { System.exit(0); }
+    private void exitProgram(WindowEvent evt)
+    {
+        if(inGame)
+        {
+            World.getWorld().saveWorld();
+        }
+        System.exit(0);
+    }
 
     public void switchToGame() throws IOException
     {
+        inGame = true;
         FXMLLoader gameLoader = new FXMLLoader(getClass().getResource("/musicFactory/game.fxml"));
         Parent root = gameLoader.load();
         gameController = gameLoader.getController();
@@ -66,6 +84,7 @@ public class Main extends Application
 
     private void switchToMenu() throws IOException
     {
+        inGame = false;
         FXMLLoader menuLoader = new FXMLLoader(getClass().getResource("/musicFactory/mainMenu.fxml"));
         Parent root = menuLoader.load();
         mainMenuController = menuLoader.getController();

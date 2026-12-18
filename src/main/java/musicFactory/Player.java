@@ -6,24 +6,32 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 // import org.jetbrains.annotations.Nullable;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.Objects;
 
-public class Player extends Object implements Collidable
+public class Player extends WorldObject implements Collidable
 {
     private double speed;
 
 
     public Player()
     {
+        this(new Point2D(0, 0));
+    }
+
+    public Player(Point2D worldPosition)
+    {
         super
         (
             new Image(Objects.requireNonNull(Player.class.getResourceAsStream("sprites/player.png"))),
             new Point2D
-            (
-                Settings.getScreenWidth() / 2F - spriteSize / 2F,
-                Settings.getScreenHeight() / 2F - spriteSize / 2F
-            ),
-            new Point2D(0, 0),
+                    (
+                            Settings.getScreenWidth() / 2F - spriteSize / 2F,
+                            Settings.getScreenHeight() / 2F - spriteSize / 2F
+                    ),
+            worldPosition,
             Direction.down
         );
         speed = 1.5 / 100d;
@@ -134,5 +142,14 @@ public class Player extends Object implements Collidable
         }
         worldPosition = newPos;
          */
+    }
+
+    private void writeObject(ObjectOutputStream stream) throws IOException
+    {
+        stream.defaultWriteObject();
+    }
+    private void readObject(ObjectInputStream stream) throws IOException, ClassNotFoundException
+    {
+        stream.defaultReadObject();
     }
 }

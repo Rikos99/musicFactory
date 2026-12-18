@@ -5,24 +5,29 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 
-public abstract class Object implements DrawableSimulable
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
+
+public abstract class WorldObject implements DrawableSimulable, Serializable
 {
     public static final int spriteSize = 64;
-    protected Image sprite;
+    protected transient Image sprite;
     protected Point2D screenPosition;
     protected Point2D worldPosition;
     protected Direction direction;
 
-    protected Object(Image sprite, Point2D screenPosition, Point2D worldPosition,  Direction direction)
+    protected WorldObject(Image sprite, Point2D screenPosition, Point2D worldPosition, Direction direction)
     {
         this(sprite, worldPosition, direction);
         this.screenPosition = screenPosition;
     }
-    protected Object(Image sprite, Point2D worldPosition, Direction direction)
+    protected WorldObject(Image sprite, Point2D worldPosition, Direction direction)
     {
         this.sprite = sprite;
         this.worldPosition = worldPosition;
-        this.direction = direction;
+        this.direction = direction != null ? direction : Direction.down;
     }
 
     @Override
@@ -33,7 +38,6 @@ public abstract class Object implements DrawableSimulable
         drawInternal(gc);
         gc.restore();
     }
-
 
     private void updateScreenPosition()
     {
@@ -54,4 +58,13 @@ public abstract class Object implements DrawableSimulable
     public Image getSprite() { return sprite; }
     public Point2D getScreenPosition() { return screenPosition; }
     public Point2D getWorldPosition() { return worldPosition; }
+
+    private void writeObject(ObjectOutputStream stream) throws IOException
+    {
+        stream.defaultWriteObject();
+    }
+    private void readObject(ObjectInputStream stream) throws IOException, ClassNotFoundException
+    {
+        stream.defaultReadObject();
+    }
 }

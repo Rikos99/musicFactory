@@ -1,0 +1,6 @@
+ScreenWidth:1920
+ScreenHeight:1080
+MoveUpKey:W
+MoveDownKey:S
+MoveLeftKey:A
+MoveRightKey:D

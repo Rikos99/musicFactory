@@ -3,9 +3,8 @@ package musicFactory;
 import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.image.Image;
 
-public class Instrument extends Object implements Collidable
+public class Instrument extends WorldObject implements Collidable
 {
     public enum InstrumentType
     {
