@@ -12,6 +12,7 @@ public class ResourceManager
 
     public static Image getSprite(Class<?> className, String spriteName)
     {
+        spriteName = "sprites/" + spriteName;
         if(sprites.containsKey(spriteName))
         {
             return sprites.get(spriteName);

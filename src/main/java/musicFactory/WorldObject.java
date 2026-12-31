@@ -5,29 +5,43 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.io.Serializable;
+import java.io.*;
+import java.util.List;
 
 public abstract class WorldObject implements DrawableSimulable, Serializable
 {
     public static final int spriteSize = 64;
     protected transient Image sprite;
-    protected Point2D screenPosition;
-    protected Point2D worldPosition;
+    private String spriteName;
+    protected transient Point2D screenPosition;
+    protected transient Point2D worldPosition;
     protected Direction direction;
+    protected int zIndex;
 
-    protected WorldObject(Image sprite, Point2D screenPosition, Point2D worldPosition, Direction direction)
+    protected WorldObject(String spriteName, Point2D screenPosition, Point2D worldPosition, Direction direction, int zIndex)
     {
-        this(sprite, worldPosition, direction);
+        this(spriteName, worldPosition, direction, zIndex);
         this.screenPosition = screenPosition;
     }
-    protected WorldObject(Image sprite, Point2D worldPosition, Direction direction)
+    protected WorldObject(String spriteName, Point2D worldPosition, Direction direction, int zIndex)
     {
-        this.sprite = sprite;
+        this.spriteName = spriteName;
+        this.sprite = ResourceManager.getSprite(WorldObject.class, spriteName);
         this.worldPosition = worldPosition;
         this.direction = direction != null ? direction : Direction.down;
+        this.zIndex = zIndex;
+    }
+
+    public boolean isSolid() {
+        return false;
+    }
+
+    public List<Point2D> getTiles() {
+        return List.of(worldPosition);
+    }
+
+    public boolean occupies(Point2D tile) {
+        return getTiles().contains(tile);
     }
 
     @Override
@@ -46,6 +60,11 @@ public abstract class WorldObject implements DrawableSimulable, Serializable
             Player player = World.getWorld().getPlayer();
             screenPosition = player.getScreenPosition().add(worldPosition.subtract(player.getWorldPosition()).multiply(spriteSize));
         }
+        else
+        {
+            screenPosition = new Point2D (Settings.getScreenWidth() / 2F - spriteSize / 2F,
+                                        Settings.getScreenHeight() / 2F - spriteSize / 2F );
+        }
     }
 
     public Rectangle2D getBoundingBox()
@@ -55,16 +74,39 @@ public abstract class WorldObject implements DrawableSimulable, Serializable
 
     protected abstract void drawInternal(GraphicsContext gc);
 
-    public Image getSprite() { return sprite; }
-    public Point2D getScreenPosition() { return screenPosition; }
-    public Point2D getWorldPosition() { return worldPosition; }
+    public Image getSprite() {
+        return sprite;
+    }
+    public Point2D getScreenPosition() {
+        return screenPosition;
+    }
+    public Point2D getWorldPosition() {
+        return worldPosition;
+    }
+    public int getZIndex() {
+        return zIndex;
+    }
+    public Direction getDirection() {
+        return direction;
+    }
 
+    @Serial
     private void writeObject(ObjectOutputStream stream) throws IOException
     {
         stream.defaultWriteObject();
+        stream.writeDouble(worldPosition.getX());
+        stream.writeDouble(worldPosition.getY());
     }
+
+    @Serial
     private void readObject(ObjectInputStream stream) throws IOException, ClassNotFoundException
     {
         stream.defaultReadObject();
+        worldPosition = new Point2D(stream.readDouble(), stream.readDouble());
+        sprite = ResourceManager.getSprite(WorldObject.class, spriteName);
+        if(this instanceof Player)
+        {
+            updateScreenPosition();
+        }
     }
 }

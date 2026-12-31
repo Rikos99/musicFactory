@@ -1,4 +1,4 @@
-package musicFactory;
+package musicFactory.UI;
 
 import javafx.scene.Scene;
 import javafx.stage.Stage;

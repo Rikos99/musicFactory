@@ -8,4 +8,10 @@ module musicFactory {
     // requires com.fasterxml.jackson.databind;
     opens musicFactory to javafx.fxml;
     exports musicFactory;
+    exports musicFactory.Notes;
+    opens musicFactory.Notes to javafx.fxml;
+    exports musicFactory.Blocks;
+    opens musicFactory.Blocks to javafx.fxml;
+    exports musicFactory.UI;
+    opens musicFactory.UI to javafx.fxml;
 }

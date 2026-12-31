@@ -2,11 +2,12 @@
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="musicFactory.MainMenuController">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="musicFactory.UI.MainMenuController">
    <top>
       <Label text="Music Factory" BorderPane.alignment="CENTER">
          <font>
@@ -17,15 +18,24 @@
    <center>
       <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" spacing="10.0" BorderPane.alignment="CENTER">
          <children>
-            <Button fx:id="mainMenuButtonPlay" mnemonicParsing="false" onAction="#mainMenuStartGame" prefHeight="50.0" prefWidth="250.0" text="Play">
+            <TextField fx:id="mainMenuNickname" alignment="CENTER" maxWidth="250.0" prefHeight="50.0" prefWidth="250.0" promptText="Nickname" focusTraversable="false">
+               <font>
+                  <Font size="25.0" />
+               </font></TextField>
+            <Button fx:id="mainMenuButtonPlay" mnemonicParsing="false" onAction="#mainMenuStartGame" prefHeight="50.0" prefWidth="250.0" text="Play" focusTraversable="false">
                <font>
                   <Font size="25.0" />
                </font>
             </Button>
-            <Button fx:id="mainMenuButtonQuit" mnemonicParsing="false" onAction="#mainMenuQuitGame" prefHeight="50.0" prefWidth="250.0" text="Quit">
+            <Button fx:id="mainMenuButtonQuit" mnemonicParsing="false" onAction="#mainMenuQuitGame" prefHeight="50.0" prefWidth="250.0" text="Quit" focusTraversable="false">
                <font>
                   <Font size="25.0" />
                </font>
+            </Button>
+            <Button fx:id="mainMenuButtonDeleteSave" managed="false" onAction="#mainMenuDeleteSave" prefHeight="50.0" prefWidth="250.0" text="Delete save" visible="false" focusTraversable="false">
+                 <font>
+                     <Font size="25.0" />
+                 </font>
             </Button>
          </children>
       </VBox>

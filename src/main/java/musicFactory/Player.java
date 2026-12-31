@@ -6,150 +6,181 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 // import org.jetbrains.annotations.Nullable;
 
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.util.Objects;
 
-public class Player extends WorldObject implements Collidable
-{
+public class Player extends WorldObject {
     private double speed;
+    private String nickname;
+    private double frameTime;
 
-
-    public Player()
-    {
-        this(new Point2D(0, 0));
+    public Player() {
+        this(new Point2D(0, 1));
     }
 
     public Player(Point2D worldPosition)
     {
         super
         (
-            new Image(Objects.requireNonNull(Player.class.getResourceAsStream("sprites/player.png"))),
+            "player/down.png",
             new Point2D
-                    (
-                            Settings.getScreenWidth() / 2F - spriteSize / 2F,
-                            Settings.getScreenHeight() / 2F - spriteSize / 2F
-                    ),
+            (
+                Settings.getScreenWidth() / 2F - spriteSize / 2F,
+                Settings.getScreenHeight() / 2F - spriteSize / 2F
+            ),
             worldPosition,
-            Direction.down
+            Direction.down,
+                5
         );
-        speed = 1.5 / 100d;
+        speed = 5;
+        nickname = "";
     }
 
     @Override
     public void drawInternal(GraphicsContext gc)
     {
+        switch (direction)
+        {
+            case up -> {sprite = ResourceManager.getSprite(Player.class, "player/up.png");}
+            case down -> {sprite = ResourceManager.getSprite(Player.class, "player/down.png");}
+            case left -> {sprite = ResourceManager.getSprite(Player.class, "player/left.png");}
+            case right -> {sprite = ResourceManager.getSprite(Player.class, "player/right.png");}
+            case up_right -> {sprite = ResourceManager.getSprite(Player.class, "player/up_right.png");}
+            case up_left -> {sprite = ResourceManager.getSprite(Player.class, "player/up_left.png");}
+            case down_right -> {sprite = ResourceManager.getSprite(Player.class, "player/down_right.png");}
+            case down_left -> {sprite = ResourceManager.getSprite(Player.class, "player/down_left.png");}
+        }
         gc.drawImage(getSprite(), screenPosition.getX(), screenPosition.getY());
     }
 
     @Override
     public void simulate(double deltaTime)
     {
+        frameTime = Math.min(deltaTime, 0.1);
         // Input processing
-        if(InputHandler.isMoveUp() && InputHandler.isMoveRight())
+        if (InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveUp) && InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveRight))
         {
             direction = Direction.up_right;
         }
-        else if(InputHandler.isMoveUp() && InputHandler.isMoveLeft())
+        else if (InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveUp) && InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveLeft))
         {
             direction = Direction.up_left;
         }
-        else if(InputHandler.isMoveDown() && InputHandler.isMoveRight())
+        else if (InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveDown) && InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveRight))
         {
             direction = Direction.down_right;
         }
-        else if(InputHandler.isMoveDown() && InputHandler.isMoveLeft())
+        else if (InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveDown) && InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveLeft))
         {
             direction = Direction.down_left;
         }
-        else if(InputHandler.isMoveUp())
+        else if (InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveUp))
         {
             direction = Direction.up;
         }
-        else if(InputHandler.isMoveDown())
+        else if (InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveDown))
         {
             direction = Direction.down;
         }
-        else if(InputHandler.isMoveRight())
+        else if (InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveRight))
         {
             direction = Direction.right;
         }
-        else if(InputHandler.isMoveLeft())
+        else if (InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveLeft))
         {
             direction = Direction.left;
         }
 
-        if(InputHandler.isMove()) { move(); }
+        if (InputHandler.isMove()) {
+            move();
+        }
     }
 
-    private static final double diagonalScale = Math.sin(45);
+    private static final double diagonalScale = Math.sqrt(0.5);
 
     private Point2D getNewPos() {
         Point2D newPos = null;
 
-        switch(direction)
-        {
-            case up ->          { newPos = new Point2D(0, -speed); }
-            case down ->        { newPos = new Point2D(0, speed);  }
-            case left ->        { newPos = new Point2D(-speed, 0); }
-            case right ->       { newPos = new Point2D(speed, 0);  }
-            case up_right ->    { newPos = new Point2D( speed * diagonalScale, -speed * diagonalScale); }
-            case up_left ->     { newPos = new Point2D(-speed * diagonalScale, -speed * diagonalScale); }
-            case down_right ->  { newPos = new Point2D( speed * diagonalScale,  speed * diagonalScale); }
-            case down_left ->   { newPos = new Point2D(-speed * diagonalScale,  speed * diagonalScale); }
+        switch (direction) {
+            case up -> {
+                newPos = new Point2D(0, -speed);
+            }
+            case down -> {
+                newPos = new Point2D(0, speed);
+            }
+            case left -> {
+                newPos = new Point2D(-speed, 0);
+            }
+            case right -> {
+                newPos = new Point2D(speed, 0);
+            }
+            case up_right -> {
+                newPos = new Point2D(speed * diagonalScale, -speed * diagonalScale);
+            }
+            case up_left -> {
+                newPos = new Point2D(-speed * diagonalScale, -speed * diagonalScale);
+            }
+            case down_right -> {
+                newPos = new Point2D(speed * diagonalScale, speed * diagonalScale);
+            }
+            case down_left -> {
+                newPos = new Point2D(-speed * diagonalScale, speed * diagonalScale);
+            }
         }
-        return newPos;
+        return newPos.multiply(frameTime);
     }
 
-    public void move()
-    {
-        worldPosition = worldPosition.add(getNewPos());
+    private static final double MARGIN = 0.1; // 0.8 x 0.8 tile hitbox
+    private static final double EPSILON = 1e-9; // dotknutí hrany =/= kolize
+
+    public void move() {
+        Point2D step = getNewPos();
+        double x = worldPosition.getX() + step.getX();
+        double y = worldPosition.getY();
+
+        if(collides(x, y))
+        {
+            x = step.getX() > 0
+                    ? Math.floor(x + 1 - MARGIN) - (1 - MARGIN)
+                    : Math.floor(x + MARGIN) + 1 - MARGIN;
+        }
+        y += step.getY();
+        if(collides(x, y))
+        {
+            y = step.getY() > 0
+                    ? Math.floor(y + 1 - MARGIN) - (1 - MARGIN)
+                    : Math.floor(y + MARGIN) + 1 - MARGIN;
+        }
+        worldPosition = new Point2D(x, y);
     }
 
-    public double getSpeed()
-    {
+    private boolean collides(double x, double y) {
+        int lastX = (int) Math.floor(x + 1 - MARGIN - EPSILON);
+        int lastY = (int) Math.floor(y + 1 - MARGIN - EPSILON);
+
+        for (int i = (int) Math.floor(x + MARGIN + EPSILON); i <= lastX; i++) {
+            for (int j = (int) Math.floor(y + MARGIN + EPSILON); j <= lastY; j++) {
+                WorldObject object = World.getWorld().getObjectAt(new Point2D(i, j));
+                if (object != null && object.isSolid()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public double getSpeed() {
         return speed;
     }
 
-    public void setDirection(Direction direction) { this.direction = direction; }
-
-    @Override
-    public boolean intersect(Rectangle2D another)
-    {
-        return getBoundingBox().contains(another);
+    public void setDirection(Direction direction) {
+        this.direction = direction;
     }
 
-    @Override
-    public void hitBy(Collidable another)
-    {
-        worldPosition = worldPosition.subtract(Objects.requireNonNull(getNewPos()).multiply(2));
-        /*
-        Point2D newPos = null;
-        Point2D anotherPos = ((Object) another).getWorldPosition();
-        switch(direction)
-        {
-            case up ->          {newPos = new Point2D(worldPosition.getX(), anotherPos.getY() + 1.01); }
-            case down ->        {newPos = new Point2D(worldPosition.getX(), anotherPos.getY() - 0.01); }
-            case left ->        {newPos = new Point2D(anotherPos.getX() + 1.01, worldPosition.getY()); }
-            case right ->       {newPos = new Point2D(anotherPos.getX() - 0.01, worldPosition.getY()); }
-
-            case up_right ->    {newPos = worldPosition; }
-            case up_left ->     {newPos = worldPosition; }
-            case down_right ->  {newPos = worldPosition; }
-            case down_left ->   {newPos = worldPosition; }
-
-        }
-        worldPosition = newPos;
-         */
+    public String getNickname() {
+        return nickname;
     }
 
-    private void writeObject(ObjectOutputStream stream) throws IOException
-    {
-        stream.defaultWriteObject();
-    }
-    private void readObject(ObjectInputStream stream) throws IOException, ClassNotFoundException
-    {
-        stream.defaultReadObject();
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
     }
 }

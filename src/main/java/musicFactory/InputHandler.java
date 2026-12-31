@@ -3,75 +3,59 @@ package musicFactory;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
+import java.util.HashMap;
+
 public class InputHandler
 {
-    private static boolean moveUp = false;
-    private static boolean moveDown = false;
-    private static boolean moveLeft = false;
-    private static boolean moveRight = false;
+    private static HashMap<KeyCode, Boolean> keyState = new HashMap<>();
 
+    public static void initKey(KeyCode keyCode)
+    {
+        keyState.put(keyCode, false);
+    }
 
     public static void handlePress(KeyEvent keyEvent)
     {
-        if(keyEvent.getCode() == Settings.getMoveUpKey())
-        {
-            moveUp = true;
-        }
-        if(keyEvent.getCode() == Settings.getMoveDownKey())
-        {
-            moveDown = true;
-        }
-        if(keyEvent.getCode() == Settings.getMoveLeftKey())
-        {
-            moveLeft = true;
-        }
-        if(keyEvent.getCode() == Settings.getMoveRightKey())
-        {
-            moveRight = true;
-        }
+        keyState.replace(resolve(keyEvent), true);
     }
     public static void handleRelease(KeyEvent keyEvent)
     {
-        if(keyEvent.getCode() == Settings.getMoveUpKey())
-        {
-            moveUp = false;
-        }
-        if(keyEvent.getCode() == Settings.getMoveDownKey())
-        {
-            moveDown = false;
-        }
-        if(keyEvent.getCode() == Settings.getMoveLeftKey())
-        {
-            moveLeft = false;
-        }
-        if(keyEvent.getCode() == Settings.getMoveRightKey())
-        {
-            moveRight = false;
+        keyState.replace(resolve(keyEvent), false);
+        if(keyEvent.getCode() == Settings.getKeyCode(Settings.RegisteredKeybinds.moveUp) ||
+            keyEvent.getCode() == Settings.getKeyCode(Settings.RegisteredKeybinds.moveDown) ||
+            keyEvent.getCode() == Settings.getKeyCode(Settings.RegisteredKeybinds.moveRight) ||
+            keyEvent.getCode() == Settings.getKeyCode(Settings.RegisteredKeybinds.moveLeft)) {
+            World.getWorld().getPlayer().setDirection(Direction.down);
         }
     }
-
-    public static boolean isMoveUp()
+    public static boolean isKeyDown(Settings.RegisteredKeybinds keybind)
     {
-        return moveUp;
+        return keyState.get(Settings.getKeyCode(keybind));
     }
-
-    public static boolean isMoveDown()
-    {
-        return moveDown;
-    }
-
-    public static boolean isMoveLeft()
-    {
-        return moveLeft;
-    }
-
-    public static boolean isMoveRight()
-    {
-        return moveRight;
-    }
-
     public static boolean isMove()
     {
-        return moveUp || moveDown || moveLeft || moveRight;
+        return InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveUp) ||
+                InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveRight) ||
+                InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveLeft) ||
+                InputHandler.isKeyDown(Settings.RegisteredKeybinds.moveDown);
+    }
+    public static void clearStates()
+    {
+        for (KeyCode keyCode : keyState.keySet())
+        {
+            keyState.replace(keyCode, false);
+        }
+    }
+
+    private static KeyCode resolve(KeyEvent keyEvent) {
+        String text = keyEvent.getText().toLowerCase();
+        if(text.length() == 1)
+        {
+            int index = "+ěščřžýáíé".indexOf(text);
+            if(index >= 0) {
+                return KeyCode.valueOf("DIGIT" + (index + 1));
+            }
+        }
+        return keyEvent.getCode();
     }
 }
